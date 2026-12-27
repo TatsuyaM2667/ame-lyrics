@@ -1,9 +1,11 @@
 # ame-lyrics
 
+Find time-synced lyrics (LRC) from LRCLIB, NetEase and Kugou, with a cache.
+
 曲の同期歌詞(LRC)を探す小さなコマンド(LRCLIB・NetEase・Kugou、キャッシュつき)。
 
-[ame-shell](https://github.com/TatsuyaM2667/ame-shell)(Wayland のデスクトップシェル)の一部を、単独で使えるように切り出したものです。
-ame-shell は画面の要らない仕事を、1 つのことをして標準入出力でやりとりする小さなコマンドに分けています。これはその 1 つです。
+- 動くところ: Linux(glibc / musl)・FreeBSD・macOS
+- 1 つのことだけをして、標準入出力でやりとりします(Unix の考え方)。どのデスクトップ・スクリプト・バーからも使えます。[SeoritsuOS](https://github.com/TatsuyaM2667/SeoritsuOS)(旧名 ame-shell)から切り出したもので、SeoritsuOS は要りません。
 
 ## 使い方
 
@@ -24,21 +26,45 @@ ame-lyrics: 曲の同期歌詞(LRC)を探して標準出力へ出す。
   6. 曲名だけで LRCLIB を検索(長さが 3 秒以内で合うものだけ)
 検索の前に、動画サイトの書き方(「チャンネル名 - Topic」「【MV】アーティスト「曲名」」など)を整える(lrc.normalize)。
 どこにも無かったことは「無し」としてキャッシュするが、通信できない・混雑のときは覚えない。
-通信は ame-yatagarasu(シェルを通さず引数で渡すので、曲名に何が入っていても安全)。
+通信は ame-yatagarasu か curl(シェルを通さず引数で渡すので、曲名に何が入っていても安全)。
 ```
 
-## ビルド
+## 入れ方
+
+Arch Linux(AUR):
 
 ```sh
-zig build -Doptimize=ReleaseSafe   # zig-out/bin/ame-lyrics(Zig 0.13、libc だけ)
-zig build test
+yay -S ame-lyrics-git
 ```
 
-実行に要るもの: `curl`
+ほかの OS(ソースから):
+
+```sh
+git clone https://github.com/TatsuyaM2667/ame-lyrics.git && cd ame-lyrics
+zig build -Doptimize=ReleaseSafe   # zig-out/bin/ame-lyrics
+zig build test
+zig build -Doptimize=ReleaseSafe --prefix ~/.local   # ~/.local/bin に入れる
+```
+
+- 作るのに要るもの: Zig 0.13
+- 実行に要るもの: `curl`(または [ame-yatagarasu](https://github.com/TatsuyaM2667/ame-yatagarasu)。両方あれば ame-yatagarasu を使う)
+
+## 部品として組み込む
+
+コマンドとして呼ぶほかに、Zig 0.13 のプロジェクトの依存に入れて、一緒に作れます。
+
+```sh
+zig fetch --save git+https://github.com/TatsuyaM2667/ame-lyrics
+```
+
+```zig
+const dep = b.dependency("ame-lyrics", .{ .target = target, .optimize = optimize });
+b.installArtifact(dep.artifact("ame-lyrics")); // コマンドを自分のものと一緒に入れる
+exe.root_module.addImport("ame-lyrics", dep.module("ame-lyrics")); // 中の部品(lrc・http)を @import("ame-lyrics") で使う
+```
 
 ## このリポジトリについて
 
-正本は ame-shell の `src/cmd/ame-lyrics.zig` です。このリポジトリは `scripts/split-repos.sh` が生成して同期しています。
-直したいところがあれば ame-shell の方へお願いします。
+正本は SeoritsuOS の `src/cmd/ame-lyrics.zig` です。このリポジトリは `scripts/split-repos.sh` が生成して同期しています。直したいところがあれば SeoritsuOS の方へお願いします。
 
-ライセンス: GPL-3.0(ame-shell と同じ)
+ライセンス: GPL-3.0(SeoritsuOS と同じ)
