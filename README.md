@@ -60,7 +60,7 @@ zig fetch --save git+https://github.com/TatsuyaM2667/ame-lyrics
 ```zig
 const dep = b.dependency("ame-lyrics", .{ .target = target, .optimize = optimize });
 b.installArtifact(dep.artifact("ame-lyrics")); // コマンドを自分のものと一緒に入れる
-exe.root_module.addImport("ame-lyrics", dep.module("ame-lyrics")); // 中の部品(lrc・http)を @import("ame-lyrics") で使う
+exe.root_module.addImport("ame-lyrics", dep.module("ame-lyrics")); // 中の部品(lrc・http・run)を @import("ame-lyrics") で使う
 ```
 
 ## このリポジトリについて
